@@ -101,6 +101,68 @@ python -m pytest -v
 
 Run from inside `param_lab` because its data loaders use relative paths to the JSON and CSV files. The square example in `test_param_marks.py` intentionally includes an expected failure.
 
+## Mock object lab (`Lab_Mock_Objects`)
+
+This folder covers creating mocks, configuring return values and side effects, checking calls, and patching an email dependency.
+
+| File | Purpose |
+|---|---|
+| `notifications.py` | Email-sending and user-notification functions used for patching practice. |
+| `test_mock_basics.py` | Shows that an unconfigured mock method returns another mock. |
+| `test_return_value.py` | Demonstrates a failing assertion when the configured value is `"OK"` but the expectation is `123`. |
+| `test_return_values.py` | Uses an iterable `side_effect` to return 1, 2, and 3 on successive calls. |
+| `test_side_effect_exception.py` | Raises `RuntimeError` through `side_effect` and checks it with `pytest.raises`. |
+| `test_side_effect_list.py` | Shows that `return_value` returns the entire list on every call in the current experiment. |
+| `test_side_effect_function.py` | Shows a fixed return value of 10 for different inputs; the helper function is not attached to the mock in the current experiment. |
+| `test_comparison.py` | Uses a function-based `side_effect` to uppercase the supplied argument. |
+| `test_verify_calls.py` | Demonstrates successful call verification and a failing check of a method that was never called. |
+| `test_notifications.py` | Patches `notifications.send_email` to test the notification result without sending an email. |
+
+From the repository root:
+
+```powershell
+cd Lab_Mock_Objects
+python -m pytest -v
+```
+
+The current experiment versions include two failure demonstrations: `test_return_value` compares `"OK"` with `123`, and `test_was_called` checks `mock.some` after calling `mock.save`. Pytest reports these as ordinary failures, not `xfail` results. The other eight tests pass.
+
+## Coverage lab (`coverage_lab`)
+
+This folder compares small and expanded test suites to explore statement and branch coverage for shipping calculations and an access decision with two conditions.
+
+| File | Purpose |
+|---|---|
+| `shipping.py` | Calculates shipping with express and heavy-package charges, rejects nonpositive weights, and checks free-shipping eligibility. |
+| `test_shipping.py` | Provides two basic shipping tests for comparison with the expanded suite. |
+| `test_shipping_complete.py` | Adds negative-weight, heavy-package, and free-shipping checks to the basic shipping cases. |
+| `access.py` | Grants access only when the user is an active administrator. |
+| `test_access_weak.py` | Checks active and inactive administrators but omits non-administrator roles. |
+| `test_access_complete.py` | Checks all four combinations of administrator status and account activity. |
+
+From the repository root:
+
+```powershell
+cd coverage_lab
+python -m pytest -v
+```
+
+To compare branch coverage, install `coverage` in your Python environment and run these commands from inside `coverage_lab`. Each `coverage run` replaces the previous measurement:
+
+```powershell
+python -m pip install coverage
+python -m coverage run --branch --source=shipping -m pytest test_shipping.py
+python -m coverage report -m
+python -m coverage run --branch --source=shipping -m pytest test_shipping_complete.py
+python -m coverage report -m
+python -m coverage run --branch --source=access -m pytest test_access_weak.py
+python -m coverage report -m
+python -m coverage run --branch --source=access -m pytest test_access_complete.py
+python -m coverage report -m
+```
+
+High coverage does not prove that every input or condition combination has been tested. For example, the expanded shipping suite does not check an order total below the free-shipping threshold. The generated `.coverage` file is local measurement data and is not needed with the submitted Python files.
+
 ## Useful test commands
 
 With Python and pytest installed, run these from the relevant lab folder:
